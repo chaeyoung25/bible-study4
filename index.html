@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>말씀을 새기다</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --bg-color: #F4F5F7;
+      --card-bg: #FFFFFF;
+      --sub-card-bg: #F8F9FA;
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #9CA3AF;
+      --border-color: rgba(0, 0, 0, 0.08);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+
+      --accent-blue-bg: #EBF3FE;
+      --accent-blue-text: #1D4ED8;
+      --accent-mint-bg: #E6F7F0;
+      --accent-mint-text: #0F766E;
+      --accent-amber-bg: #FEF3C7;
+      --accent-amber-text: #B45309;
+      --accent-rose-bg: #FEE2E2;
+      --accent-rose-text: #B91C1C;
+      --btn-neutral-bg: #F3F4F6;
+      --btn-neutral-hover: #E5E7EB;
+      --input-bg: #F9FAFB;
+    }
+
+    [data-theme="dark"] {
+      --bg-color: #0F1115;
+      --card-bg: #181B20;
+      --sub-card-bg: #20242B;
+      --text-primary: #F9FAFB;
+      --text-secondary: #D1D5DB;
+      --text-muted: #6B7280;
+      --border-color: rgba(255, 255, 255, 0.1);
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+
+      --accent-blue-bg: rgba(59, 130, 246, 0.2);
+      --accent-blue-text: #93C5FD;
+      --accent-mint-bg: rgba(16, 185, 129, 0.2);
+      --accent-mint-text: #6EE7B7;
+      --accent-amber-bg: rgba(245, 158, 11, 0.2);
+      --accent-amber-text: #FCD34D;
+      --accent-rose-bg: rgba(239, 68, 68, 0.2);
+      --accent-rose-text: #FCA5A5;
+      --btn-neutral-bg: #262A33;
+      --btn-neutral-hover: #323743;
+      --input-bg: #22262E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* 첫 화면(Viewport)을 꽉 채우는 풀스크린 레이아웃 */
+    .viewport-wrapper {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(12px, 2.5vw, 24px);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* 상단 헤더 */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 4px 12px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38BDF8, #2563EB);
+    }
+
+    header h1 {
+      font-size: clamp(1.1rem, 2vw, 1.3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .theme-btn {
+      background-color: var(--card-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .theme-btn:hover {
+      background-color: var(--btn-neutral-hover);
+    }
+
+    /* 메인 말씀 카드: 남은 화면 높이를 100% 꽉 채움 */
+    .verse-card {
+      flex: 1;
+      width: 100%;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: clamp(20px, 3vw, 28px);
+      padding: clamp(24px, 4vh, 48px) clamp(20px, 5vw, 56px) clamp(20px, 3vh, 32px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .verse-badge {
+      display: inline-block;
+      background-color: var(--accent-blue-bg);
+      color: var(--accent-blue-text);
+      font-size: clamp(0.95rem, 2vw, 1.15rem);
+      font-weight: 700;
+      padding: 7px 20px;
+      border-radius: 999px;
+      letter-spacing: -0.01em;
+      flex-shrink: 0;
+    }
+
+    /* 본문 영역: 화면 크기와 비율에 따라 유동적으로 꽉 차게 확대 */
+    .verse-text-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 3vh, 32px) 0;
+      overflow-y: auto;
+    }
+
+    .verse-text {
+      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: clamp(1.45rem, 3.8vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.62;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      word-break: keep-all;
+      width: 100%;
+      max-width: 960px;
+    }
+
+    /* 오디오 & 하단 네비게이션 묶음 */
+    .card-bottom-controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .audio-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-listen {
+      background-color: var(--accent-blue-bg);
+      color: var(--accent-blue-text);
+    }
+    .btn-listen:hover { filter: brightness(0.95); }
+
+    .btn-autoplay {
+      background-color: var(--btn-neutral-bg);
+      color: var(--text-secondary);
+    }
+    .btn-autoplay.active {
+      background-color: var(--accent-mint-bg);
+      color: var(--accent-mint-text);
+    }
+
+    .nav-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      gap: 12px;
+    }
+
+    .nav-btn {
+      background-color: var(--btn-neutral-bg);
+      color: var(--text-primary);
+      border: none;
+      padding: 11px 22px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .nav-btn:hover {
+      background-color: var(--btn-neutral-hover);
+    }
+
+    .center-nav {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .jump-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .jump-input {
+      width: 68px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background-color: var(--input-bg);
+      color: var(--text-primary);
+      text-align: center;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .jump-input:focus {
+      border-color: var(--accent-blue-text);
+    }
+
+    .jump-btn {
+      background-color: var(--text-primary);
+      color: var(--card-bg);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .counter-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* 스크롤 하단 설정 영역 */
+    .settings-section {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 clamp(12px, 2.5vw, 24px) 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .delete-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px;
+    }
+
+    .ref-note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .btn-delete-temp {
+      background-color: var(--accent-rose-bg);
+      color: var(--accent-rose-text);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .control-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 22px;
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      letter-spacing: 0.03em;
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timer-inputs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .timer-inputs input {
+      width: 54px;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background-color: var(--input-bg);
+      color: var(--text-primary);
+      text-align: center;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .btn-small {
+      background-color: var(--btn-neutral-bg);
+      color: var(--text-primary);
+      border: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-timer-start {
+      background-color: var(--accent-amber-bg);
+      color: var(--accent-amber-text);
+      border: none;
+      padding: 11px 20px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-timer-start.running {
+      background-color: var(--accent-rose-bg);
+      color: var(--accent-rose-text);
+    }
+
+    .sync-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .url-input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      background-color: var(--input-bg);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .btn-sync {
+      background-color: var(--accent-mint-bg);
+      color: var(--accent-mint-text);
+      border: none;
+      padding: 0 20px;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(17, 24, 39, 0.92);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 가로 모드(Landscape) 및 작은 높이 화면 최적화 */
+    @media (orientation: landscape) and (max-height: 600px) {
+      header {
+        padding: 0 4px 8px;
+      }
+      .verse-card {
+        padding: 16px 28px;
+      }
+      .verse-badge {
+        font-size: 0.9rem;
+        padding: 4px 14px;
+      }
+      .verse-text-wrap {
+        padding: 10px 0;
+      }
+      .verse-text {
+        font-size: clamp(1.3rem, 3.2vw, 2rem);
+        line-height: 1.5;
+      }
+      .card-bottom-controls {
+        flex-direction: row;
+        justify-content: space-between;
+        border-top: 1px solid var(--border-color);
+        padding-top: 12px;
+      }
+      .nav-bar {
+        border-top: none;
+        padding-top: 0;
+        width: auto;
+        flex: 1;
+        justify-content: flex-end;
+      }
+    }
+
+    /* 세로 모바일 화면 최적화 */
+    @media (max-width: 600px) and (orientation: portrait) {
+      .verse-text {
+        font-size: clamp(1.35rem, 5.5vw, 1.85rem);
+        line-height: 1.65;
+      }
+      .nav-btn {
+        padding: 10px 16px;
+        font-size: 0.88rem;
+      }
+      .timer-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .timer-inputs {
+        justify-content: center;
+      }
+      .sync-row {
+        flex-direction: column;
+      }
+      .btn-sync {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 첫 화면을 꽉 채우는 메인 암송 영역 -->
+  <div class="viewport-wrapper">
+    <header>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>말씀을 새기다</h1>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">Dark Mode</button>
+    </header>
+
+    <main class="verse-card">
+      <div class="verse-badge" id="verseRef">창세기 1:1</div>
+
+      <div class="verse-text-wrap">
+        <p class="verse-text" id="verseContent">태초에 하나님이 천지를 창조하시니라</p>
+      </div>
+
+      <div class="card-bottom-controls">
+        <div class="audio-controls">
+          <button class="pill-btn btn-listen" id="speakBtn" type="button">🔊 Listen</button>
+          <button class="pill-btn btn-autoplay active" id="autoPlayAudioBtn" type="button">🔁 Auto Audio ON</button>
+        </div>
+
+        <div class="nav-bar">
+          <button class="nav-btn" id="prevBtn" type="button">← Prev</button>
+          
+          <div class="center-nav">
+            <div class="jump-box">
+              <input type="number" class="jump-input" id="jumpInput" placeholder="No." min="1" />
+              <button class="jump-btn" id="jumpBtn" type="button">Go</button>
+            </div>
+            <div class="counter-text" id="counterText">1 / 1</div>
+          </div>
+
+          <button class="nav-btn" id="nextBtn" type="button">Next →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- 아래로 스크롤 시 나오는 보조 설정 영역 -->
+  <div class="settings-section">
+    <div class="delete-row">
+      <span class="ref-note">현재 암송 목록에서 잠시 제외할 수 있습니다.</span>
+      <button class="btn-delete-temp" id="deleteBtn" type="button">Remove Verse</button>
+    </div>
+
+    <section class="control-card">
+      <div class="card-label">AUTO SLIDE TIMER</div>
+      <div class="timer-row">
+        <div class="timer-inputs">
+          <input type="number" id="minInput" value="0" min="0" max="59" /> 분
+          <input type="number" id="secInput" value="5" min="1" max="59" /> 초
+          <button class="btn-small" id="setTimeBtn" type="button">Set</button>
+        </div>
+        <button class="btn-timer-start" id="timerToggleBtn" type="button">▶ Start Auto Slide</button>
+      </div>
+    </section>
+
+    <section class="control-card">
+      <div class="card-label">DATA SYNC (APPS SCRIPT URL)</div>
+      <div class="sync-row">
+        <input
+          type="text"
+          class="url-input"
+          id="scriptUrlInput"
+          placeholder="Google Apps Script 웹 앱 URL을 입력하세요"
+        />
+        <button class="btn-sync" id="loadBtn" type="button">Sync Data</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">알림 메시지</div>
+
+  <script>
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKjZXCcTNlxH_rzHTE4v7zCg9pTXRonQ9DMUDjWkzPTmy-i-ikmiWMJaZEMxx_cwLG/exec";
+    const STORAGE_KEY_VERSES = "bible_memorize_verses_v2";
+    const STORAGE_KEY_URL = "bible_memorize_url_v2";
+    const STORAGE_KEY_THEME = "bible_memorize_theme_v2";
+
+    let verses = [
+      { ref: "창세기 1:1", text: "태초에 하나님이 천지를 창조하시니라" }
+    ];
+    let currentIndex = 0;
+    let isAutoAudio = true;
+    let slideInterval = null;
+    let slideSeconds = 5;
+
+    const verseRefEl = document.getElementById("verseRef");
+    const verseContentEl = document.getElementById("verseContent");
+    const counterTextEl = document.getElementById("counterText");
+    const jumpInputEl = document.getElementById("jumpInput");
+    const scriptUrlInputEl = document.getElementById("scriptUrlInput");
+    const themeToggleBtn = document.getElementById("themeToggle");
+    const autoPlayAudioBtn = document.getElementById("autoPlayAudioBtn");
+    const timerToggleBtn = document.getElementById("timerToggleBtn");
+    const minInputEl = document.getElementById("minInput");
+    const secInputEl = document.getElementById("secInput");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 2500);
+    }
+
+    // 다크모드 적용 함수 (html & body 동시 적용)
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.body.setAttribute("data-theme", theme);
+      themeToggleBtn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+      localStorage.setItem(STORAGE_KEY_THEME, theme);
+    }
+
+    function init() {
+      const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || "light";
+      applyTheme(savedTheme);
+
+      const savedUrl = localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SCRIPT_URL;
+      scriptUrlInputEl.value = savedUrl;
+
+      const savedVerses = localStorage.getItem(STORAGE_KEY_VERSES);
+      if (savedVerses) {
+        try {
+          const parsed = JSON.parse(savedVerses);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            verses = parsed;
+          }
+        } catch (e) {}
+      }
+
+      renderVerse(false);
+    }
+
+    function renderVerse(shouldSpeak = true) {
+      if (verses.length === 0) {
+        verseRefEl.textContent = "구절 없음";
+        verseContentEl.textContent = "불러온 말씀이 없습니다. 아래에서 데이터를 동기화해 주세요.";
+        counterTextEl.textContent = "0 / 0";
+        return;
+      }
+
+      if (currentIndex < 0) currentIndex = verses.length - 1;
+      if (currentIndex >= verses.length) currentIndex = 0;
+
+      const current = verses[currentIndex];
+      verseRefEl.textContent = current.ref;
+      verseContentEl.textContent = current.text;
+      counterTextEl.textContent = `${currentIndex + 1} / ${verses.length}`;
+      jumpInputEl.value = "";
+
+      if (shouldSpeak && isAutoAudio) {
+        speakCurrentVerse();
+      }
+    }
+
+    function speakCurrentVerse() {
+      if (!("speechSynthesis" in window) || verses.length === 0) return;
+      window.speechSynthesis.cancel();
+      const current = verses[currentIndex];
+      const utterance = new SpeechSynthesisUtterance(`${current.ref}. ${current.text}`);
+      utterance.lang = "ko-KR";
+      utterance.rate = 0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function parseVersesFromText(rawText) {
+      const trimmed = rawText.trim();
+      if (trimmed.startsWith("[")) {
+        try {
+          const json = JSON.parse(trimmed);
+          return json
+            .map(item => ({
+              ref: item.ref || item.reference || item.title || item.verse || "",
+              text: item.text || item.content || item.body || ""
+            }))
+            .filter(v => v.text);
+        } catch (e) {}
+      }
+
+      const lines = trimmed.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const result = [];
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        if (line.includes("|")) {
+          const [ref, ...rest] = line.split("|");
+          result.push({ ref: ref.trim(), text: rest.join("|").trim() });
+        } else if (line.includes("\t")) {
+          const [ref, ...rest] = line.split("\t");
+          result.push({ ref: ref.trim(), text: rest.join(" ").trim() });
+        } else if (/^[가-힣]+\s*\d+:\d+/.test(line) && line.includes(" - ")) {
+          const idx = line.indexOf(" - ");
+          result.push({ ref: line.slice(0, idx).trim(), text: line.slice(idx + 3).trim() });
+        } else if (/^[가-힣]+\s*\d+:\d+/.test(line)) {
+          const match = line.match(/^([가-힣]+\s*\d+:\d+(?:~\d+|-\d+)?)\s+(.+)$/);
+          if (match) {
+            result.push({ ref: match[1].trim(), text: match[2].trim() });
+          } else if (i + 1 < lines.length) {
+            result.push({ ref: line, text: lines[i + 1] });
+            i++;
+          }
+        }
+      }
+      return result;
+    }
+
+    async function fetchScriptData() {
+      const url = scriptUrlInputEl.value.trim();
+      if (!url) {
+        showToast("Apps Script URL을 입력해 주세요.");
+        return;
+      }
+
+      const loadBtn = document.getElementById("loadBtn");
+      loadBtn.textContent = "Loading...";
+      loadBtn.disabled = true;
+
+      try {
+        const res = await fetch(url);
+        const text = await res.text();
+        if (text.startsWith("오류:")) {
+          alert(text);
+          return;
+        }
+        const parsed = parseVersesFromText(text);
+        if (parsed.length === 0) {
+          showToast("인식할 수 있는 성경구절 형식이 아닙니다.");
+          return;
+        }
+        verses = parsed;
+        currentIndex = 0;
+        localStorage.setItem(STORAGE_KEY_VERSES, JSON.stringify(verses));
+        localStorage.setItem(STORAGE_KEY_URL, url);
+        renderVerse(false);
+        showToast(`총 ${verses.length}개의 말씀을 불러왔습니다.`);
+      } catch (err) {
+        showToast("데이터를 불러오지 못했습니다. URL과 권한을 확인하세요.");
+      } finally {
+        loadBtn.textContent = "Sync Data";
+        loadBtn.disabled = false;
+      }
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
+      const nextTheme = currentTheme === "dark" ? "light" : "dark";
+      applyTheme(nextTheme);
+    });
+
+    document.getElementById("speakBtn").addEventListener("click", speakCurrentVerse);
+
+    autoPlayAudioBtn.addEventListener("click", () => {
+      isAutoAudio = !isAutoAudio;
+      autoPlayAudioBtn.classList.toggle("active", isAutoAudio);
+      autoPlayAudioBtn.textContent = isAutoAudio ? "🔁 Auto Audio ON" : "🔇 Auto Audio OFF";
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      currentIndex--;
+      renderVerse(true);
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      currentIndex++;
+      renderVerse(true);
+    });
+
+    document.getElementById("jumpBtn").addEventListener("click", () => {
+      const num = parseInt(jumpInputEl.value, 10);
+      if (num >= 1 && num <= verses.length) {
+        currentIndex = num - 1;
+        renderVerse(true);
+      } else {
+        showToast(`1부터 ${verses.length} 사이의 번호를 입력하세요.`);
+      }
+    });
+
+    jumpInputEl.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") document.getElementById("jumpBtn").click();
+    });
+
+    document.getElementById("deleteBtn").addEventListener("click", () => {
+      if (verses.length === 0) return;
+      verses.splice(currentIndex, 1);
+      localStorage.setItem(STORAGE_KEY_VERSES, JSON.stringify(verses));
+      renderVerse(false);
+      showToast("현재 구절을 목록에서 제외했습니다.");
+    });
+
+    document.getElementById("setTimeBtn").addEventListener("click", () => {
+      const mins = parseInt(minInputEl.value, 10) || 0;
+      const secs = parseInt(secInputEl.value, 10) || 0;
+      const total = mins * 60 + secs;
+      if (total < 1) {
+        showToast("최소 1초 이상으로 설정해 주세요.");
+        return;
+      }
+      slideSeconds = total;
+      showToast(`자동 넘김 시간이 ${mins}분 ${secs}초로 설정되었습니다.`);
+      if (slideInterval) {
+        stopTimer();
+        startTimer();
+      }
+    });
+
+    function startTimer() {
+      slideInterval = setInterval(() => {
+        currentIndex++;
+        renderVerse(true);
+      }, slideSeconds * 1000);
+      timerToggleBtn.classList.add("running");
+      timerToggleBtn.textContent = "⏹ Stop Auto Slide";
+    }
+
+    function stopTimer() {
+      clearInterval(slideInterval);
+      slideInterval = null;
+      timerToggleBtn.classList.remove("running");
+      timerToggleBtn.textContent = "▶ Start Auto Slide";
+    }
+
+    timerToggleBtn.addEventListener("click", () => {
+      if (slideInterval) stopTimer();
+      else startTimer();
+    });
+
+    document.getElementById("loadBtn").addEventListener("click", fetchScriptData);
+
+    init();
+  </script>
+</body>
+</html>
